@@ -1,0 +1,28 @@
+# Render blueprint: New > Blueprint > pick this repository.
+# Values marked "sync: false" are secrets: Render asks for them once and keeps them out of this public file.
+services:
+  - type: web
+    name: fridge-chef
+    runtime: docker
+    plan: free
+    region: frankfurt          # same region as the Supabase database (eu-central-1)
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true           # redeploys on every push to master
+    envVars:
+      - key: PORT              # the app listens on 8080 (see Dockerfile)
+        value: "8080"
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Gemini__ApiKey
+        sync: false
+      - key: Smtp__Host
+        value: smtp-relay.brevo.com
+      - key: Smtp__Port
+        value: "2525"  # Render's free plan blocks 25, 465 and 587; Brevo also listens on 2525
+      - key: Smtp__User
+        sync: false
+      - key: Smtp__Password
+        sync: false
+      - key: Smtp__From
+        sync: false

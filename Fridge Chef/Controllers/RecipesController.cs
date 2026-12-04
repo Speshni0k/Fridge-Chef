@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Fridge_Chef.Controllers
 {
     // Every query is filtered by the current user, so nobody can open someone else's recipe by changing the id.
-    public class RecipesController(ApplicationDbContext db, IRecipeGenerator generator) : Controller
+    public class RecipesController(ApplicationDbContext db, IRecipeService generator) : Controller
     {
         private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 

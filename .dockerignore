@@ -1,0 +1,9 @@
+**/bin
+**/obj
+**/.vs
+.git
+secrets.json
+**/secrets.json
+Fridge Chef.Tests
+docs
+*.md

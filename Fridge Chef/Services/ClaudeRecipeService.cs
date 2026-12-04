@@ -6,7 +6,7 @@ using Anthropic.Models.Messages;
 namespace Fridge_Chef.Services
 {
     // Asks Claude for one recipe. The API key stays on the server ("Anthropic:ApiKey" in secrets.json).
-    public class ClaudeRecipeGenerator(IConfiguration config, ILogger<ClaudeRecipeGenerator> logger) : IRecipeGenerator
+    public class ClaudeRecipeService(IConfiguration config, ILogger<ClaudeRecipeService> logger) : IRecipeService
     {
         // Haiku is the cheapest current model and is plenty for one structured recipe.
         public const string Model = "claude-haiku-5-5";

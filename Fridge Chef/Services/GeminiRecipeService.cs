@@ -5,7 +5,7 @@ using Google.GenAI.Types;
 namespace Fridge_Chef.Services
 {
     // Asks Google Gemini for one recipe. The API key stays on the server ("Gemini:ApiKey" in secrets.json).
-    public class GeminiRecipeGenerator(IConfiguration config, ILogger<GeminiRecipeGenerator> logger) : IRecipeGenerator
+    public class GeminiRecipeService(IConfiguration config, ILogger<GeminiRecipeService> logger) : IRecipeService
     {
         // Both have a free tier on the Gemini API (free-tier prompts may be used by Google to improve its products).
         // The free tier is often overloaded, so the lighter model takes over when the main one is busy.

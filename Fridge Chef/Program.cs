@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -24,9 +25,14 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
+// With SMTP set up, new accounts must confirm their email (Identity only sends password resets to
+// confirmed addresses). Without it the site still works, just without confirmation or password reset.
+var emailEnabled = SmtpEmailService.IsConfigured(builder.Configuration);
+if (emailEnabled) builder.Services.AddTransient<IEmailSender, SmtpEmailService>();
+
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     {
-        options.SignIn.RequireConfirmedAccount = false;
+        options.SignIn.RequireConfirmedAccount = emailEnabled;
         options.User.RequireUniqueEmail = true;
         options.Password.RequiredLength = 8;
         options.Lockout.AllowedForNewUsers = true;
@@ -80,9 +86,9 @@ builder.Services.AddRateLimiter(o =>
 
 // Gemini (free tier) when its key is set, otherwise Claude.
 if (!string.IsNullOrWhiteSpace(builder.Configuration["Gemini:ApiKey"]))
-    builder.Services.AddScoped<IRecipeGenerator, GeminiRecipeGenerator>();
+    builder.Services.AddScoped<IRecipeService, GeminiRecipeService>();
 else
-    builder.Services.AddScoped<IRecipeGenerator, ClaudeRecipeGenerator>();
+    builder.Services.AddScoped<IRecipeService, ClaudeRecipeService>();
 builder.Services.AddHealthChecks();
 
 // Cookie encryption keys live in the database, so restarts and redeploys don't log people out.
