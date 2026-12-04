@@ -86,17 +86,13 @@ builder.Services.AddRateLimiter(o =>
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(15) })
                 : RateLimitPartition.GetNoLimiter("other")));
 
-    // Every recipe is a paid AI call, so each account gets a few per 10 minutes.
+    // Every recipe is an AI call with a small free quota, so each account gets a few per 10 minutes.
     o.AddPolicy(RateLimits.Ai, ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(10) }));
 });
 
-// Gemini (free tier) when its key is set, otherwise Claude.
-if (!string.IsNullOrWhiteSpace(builder.Configuration["Gemini:ApiKey"]))
-    builder.Services.AddScoped<IRecipeService, GeminiRecipeService>();
-else
-    builder.Services.AddScoped<IRecipeService, ClaudeRecipeService>();
+builder.Services.AddScoped<IRecipeService, GeminiRecipeService>();
 builder.Services.AddHealthChecks();
 
 // Browsers remember for a year to open the site over HTTPS only.

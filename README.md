@@ -19,7 +19,7 @@
 
 ## Built with
 
-ASP.NET Core MVC on .NET 10, Entity Framework Core, PostgreSQL on Supabase, ASP.NET Identity, and Google Gemini through the official Google Gen AI .NET SDK (Claude through the Anthropic SDK is supported too).
+ASP.NET Core MVC on .NET 10, Entity Framework Core, PostgreSQL on Supabase, ASP.NET Identity, and Google Gemini through the official Google Gen AI .NET SDK.
 
 ## Run it yourself
 

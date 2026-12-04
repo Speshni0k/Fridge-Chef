@@ -1,6 +1,6 @@
 namespace Fridge_Chef.Services
 {
-    // What every AI provider is asked, so Gemini and Claude make the same kind of recipe.
+    // What Gemini is asked: the system prompt, the JSON schema of the answer and the user's message.
     public static class RecipePrompt
     {
         public const string System =
