@@ -1,0 +1,46 @@
+@model RecipeListViewModel
+@{
+    ViewData["Title"] = "My recipes";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="recipe-title mb-0">My recipes</h1>
+    <form asp-action="Index" method="get" class="d-flex gap-2" role="search">
+        <input name="q" value="@Model.Query" class="form-control" placeholder="Title or ingredient" aria-label="Search your recipes" />
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+    </form>
+</div>
+
+@if (Model.Recipes.Count == 0)
+{
+    <div class="card-plate p-4 text-center">
+        @if (string.IsNullOrEmpty(Model.Query))
+        {
+            <h2 class="h4">Your first recipe is waiting</h2>
+            <p class="text-secondary">Tell the chef what's in your fridge and get something to cook tonight.</p>
+            <a class="btn btn-primary" asp-action="New">Cook something</a>
+        }
+        else
+        {
+            <p class="mb-0">No recipes match &ldquo;@Model.Query&rdquo;. <a asp-action="Index">Show all</a></p>
+        }
+    </div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var r in Model.Recipes)
+        {
+            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-start gap-3" asp-action="Details" asp-route-id="@r.Id">
+                <div>
+                    <div class="fw-semibold">@r.Title</div>
+                    <div class="small text-secondary">@string.Join(", ", r.Ingredients.Take(5))@(r.Ingredients.Count > 5 ? "…" : "")</div>
+                </div>
+                <div class="text-nowrap small text-end">
+                    <div>@r.Minutes min</div>
+                    <div>@(r.Stars is int s ? new string('★', s) : "not rated")</div>
+                </div>
+            </a>
+        }
+    </div>
+}

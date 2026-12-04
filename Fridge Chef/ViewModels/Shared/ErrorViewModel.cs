@@ -1,4 +1,4 @@
-namespace Fridge_Chef.Models
+namespace Fridge_Chef.ViewModels.Shared
 {
     public class ErrorViewModel
     {

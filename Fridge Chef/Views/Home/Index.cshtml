@@ -1,8 +1,17 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Cook with what you have";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="card-plate p-4 p-md-5 form-narrow mx-auto text-center">
+    <h1 class="recipe-title">Cook with what you have</h1>
+    <p class="lead text-secondary">List what's left in your fridge. The chef turns it into a recipe that fits your time and the number of people at the table.</p>
+    <ul class="list-unstyled text-start d-inline-block mb-4">
+        <li><span class="text-basil">&#10003;</span> Uses up leftovers before they go off</li>
+        <li><span class="text-basil">&#10003;</span> Tells you what's missing, if anything</li>
+        <li><span class="text-basil">&#10003;</span> Keeps your recipes so you can find and rate them later</li>
+    </ul>
+    <div>
+        <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Start cooking</a>
+        <a class="btn btn-outline-primary btn-lg ms-2" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+    </div>
 </div>

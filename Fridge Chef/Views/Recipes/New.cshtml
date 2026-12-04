@@ -1,0 +1,44 @@
+@model GenerateRecipeDto
+@{
+    ViewData["Title"] = "What's in your fridge?";
+}
+
+<div class="card-plate p-4 form-narrow mx-auto">
+    <h1 class="recipe-title h2">What's in your fridge?</h1>
+    <p class="text-secondary">List the foods you have, separated by commas or one per line. Salt, pepper, oil, sugar and flour are assumed.</p>
+
+    <form asp-action="New" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Ingredients" class="form-label"></label>
+            <textarea asp-for="Ingredients" class="form-control" rows="5" placeholder="2 eggs, half a courgette, feta, leftover rice, spring onions"></textarea>
+            <span asp-validation-for="Ingredients" class="text-danger"></span>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+                <label asp-for="Servings" class="form-label"></label>
+                <input asp-for="Servings" class="form-control" min="1" max="12" />
+                <span asp-validation-for="Servings" class="text-danger"></span>
+            </div>
+            <div class="col-sm-4">
+                <label asp-for="MaxMinutes" class="form-label"></label>
+                <input asp-for="MaxMinutes" class="form-control" min="10" max="240" step="5" />
+                <span asp-validation-for="MaxMinutes" class="text-danger"></span>
+            </div>
+            <div class="col-sm-4">
+                <label asp-for="Count" class="form-label"></label>
+                <select asp-for="Count" class="form-select">
+                    <option value="1">1 recipe</option>
+                    <option value="2">2 different recipes</option>
+                    <option value="3">3 different recipes</option>
+                </select>
+                <span asp-validation-for="Count" class="text-danger"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">Cook something</button>
+        <p class="text-secondary small mt-2 mb-0">The chef takes up to a minute. Your list is sent to Google's Gemini AI, so keep it to food.</p>
+    </form>
+</div>
