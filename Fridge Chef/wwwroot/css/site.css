@@ -1,31 +1,57 @@
-html {
-  font-size: 14px;
+/* Palette: warm kitchen. Text colors pass WCAG AA (4.5:1) on their backgrounds. */
+:root {
+  --fc-cream: #FFF8EE;
+  --fc-surface: #FFFFFF;
+  --fc-border: #EADBC6;
+  --fc-text: #3A2A1E;
+  --fc-muted: #7A6555;
+  --fc-tomato: #C8442F;
+  --fc-tomato-dark: #A8361F;
+  --fc-basil: #4A7230;
+  --fc-yolk: #F2B544;
+
+  --bs-body-bg: var(--fc-cream);
+  --bs-body-color: var(--fc-text);
+  --bs-secondary-color: var(--fc-muted);
+  --bs-border-color: var(--fc-border);
+  --bs-link-color: var(--fc-tomato-dark);
+  --bs-link-color-rgb: 168, 54, 31;
+  --bs-link-hover-color: var(--fc-tomato);
+  --bs-link-hover-color-rgb: 200, 68, 47;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+html { font-size: 15px; position: relative; min-height: 100%; }
+@media (min-width: 768px) { html { font-size: 16px; } }
+body { margin-bottom: 60px; }
+
+.site-nav { background: var(--fc-tomato); }
+.site-nav .navbar-brand, .site-nav .nav-link, .site-nav .btn-link { color: var(--fc-cream); }
+.site-nav .nav-link:hover, .site-nav .btn-link:hover { color: var(--fc-yolk); }
+.brand { font-family: Georgia, "Times New Roman", serif; font-weight: 700; }
+
+.btn-primary {
+  --bs-btn-bg: var(--fc-tomato); --bs-btn-border-color: var(--fc-tomato); --bs-btn-color: var(--fc-cream);
+  --bs-btn-hover-bg: var(--fc-tomato-dark); --bs-btn-hover-border-color: var(--fc-tomato-dark); --bs-btn-hover-color: var(--fc-cream);
+  --bs-btn-active-bg: var(--fc-tomato-dark); --bs-btn-active-color: var(--fc-cream);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--fc-tomato-dark); --bs-btn-border-color: var(--fc-tomato);
+  --bs-btn-hover-bg: var(--fc-tomato); --bs-btn-hover-border-color: var(--fc-tomato); --bs-btn-hover-color: var(--fc-cream);
+}
+.btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem var(--fc-cream), 0 0 0 0.25rem var(--fc-basil);
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
+.card-plate { background: var(--fc-surface); border: 1px solid var(--fc-border); border-radius: 12px; }
+.form-narrow { max-width: 640px; }
+.tag { display: inline-block; background: var(--fc-yolk); color: var(--fc-text); border-radius: 6px; padding: 2px 8px; font-size: .85rem; }
+.text-basil { color: var(--fc-basil); }
+.recipe-title { font-family: Georgia, "Times New Roman", serif; }
 
-html {
-  position: relative;
-  min-height: 100%;
-}
+/* Star rating: five submit buttons, no JavaScript. */
+.stars { display: inline-flex; gap: 2px; }
+.stars button { border: 0; background: none; padding: 0 2px; font-size: 1.6rem; line-height: 1; color: var(--fc-border); }
+.stars button.on { color: #B97A0B; }
+.stars button:hover { color: var(--fc-tomato); }
 
-body {
-  margin-bottom: 60px;
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
-}
+.footer { position: absolute; bottom: 0; width: 100%; white-space: nowrap; line-height: 60px; }
