@@ -11,6 +11,9 @@ namespace Fridge_Chef.Services
         // The free tier is often overloaded, so the lighter model takes over when the main one is busy.
         public static readonly string[] Models = ["gemini-3.8-flash", "gemini-3.1-flash-lite"];
 
+        // When the main model answers at all it can take a minute; after this the lighter model gets a turn.
+        public static readonly TimeSpan MainModelTimeout = TimeSpan.FromSeconds(30);
+
         private static readonly JsonNode Schema = JsonNode.Parse(RecipePrompt.SchemaJson)!;
 
         private static readonly GenerateContentConfig Config = new()
@@ -32,16 +35,20 @@ namespace Fridge_Chef.Services
 
             for (var i = 0; i < Models.Length; i++)
             {
+                var last = i == Models.Length - 1;
+                using var turn = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                if (!last) turn.CancelAfter(MainModelTimeout);
+
                 GenerateContentResponse response;
                 try
                 {
                     response = await client.Models.GenerateContentAsync(
-                        model: Models[i], contents: RecipePrompt.UserMessage(request), config: Config, cancellationToken: ct);
+                        model: Models[i], contents: RecipePrompt.UserMessage(request), config: Config, cancellationToken: turn.Token);
                 }
-                catch (Exception ex) when (IsBusy(ex))
+                catch (Exception ex) when (IsBusy(ex) || ex is OperationCanceledException && turn.IsCancellationRequested && !ct.IsCancellationRequested)
                 {
                     logger.LogWarning("Gemini model {Model} is busy: {Message}", Models[i], ex.Message);
-                    if (i < Models.Length - 1) continue;
+                    if (!last) continue;
                     throw new RecipeGenerationException("The chef is busy right now. Try again in a minute.", ex);
                 }
                 catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)

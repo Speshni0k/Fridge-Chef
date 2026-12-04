@@ -16,7 +16,7 @@ One ASP.NET Core MVC project (`Fridge Chef`) and one test project (`Fridge Chef.
 ## Making a recipe
 
 1. `RecipesController.New` validates the form and is rate-limited per account (`RateLimits.Ai`: 10 per 10 minutes).
-2. The AI gets the food list with a JSON schema, so the answer always has the same shape. Prompt and schema live in `RecipePrompt`. `GeminiRecipeService` asks `gemini-3.8-flash` (free tier). The free tier is often overloaded (503 "high demand"), so when that model is busy it tries `gemini-3.1-flash-lite`, and only then tells the user the chef is busy.
+2. The AI gets the food list with a JSON schema, so the answer always has the same shape. Prompt and schema live in `RecipePrompt`. `GeminiRecipeService` asks `gemini-3.8-flash` (free tier). The free tier is often overloaded (503 "high demand"), so when that model is busy, or has not answered in 30 seconds (`MainModelTimeout`), it tries `gemini-3.1-flash-lite` (usually 2-6 seconds), and only then tells the user the chef is busy. Thinking stays at `Low`: `gemini-3.8-flash` rejects `Minimal`.
 
    The list goes inside `<fridge>` tags, and the system prompt tells the model to treat it only as food names. To change the model, edit the model names in `GeminiRecipeService`.
 3. `RecipeResponseParser` checks the JSON and cuts every field to the database limits. Any failure becomes a `RecipeGenerationException` whose message is safe to show.
