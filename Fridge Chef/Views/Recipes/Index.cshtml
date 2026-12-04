@@ -1,11 +1,13 @@
 @model RecipeListViewModel
 @{
-    ViewData["Title"] = "My recipes";
+    var title = Model.IsHistory ? "History" : "My recipes";
+    var action = Model.IsHistory ? "History" : "Index";
+    ViewData["Title"] = title;
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-    <h1 class="recipe-title mb-0">My recipes</h1>
-    <form asp-action="Index" method="get" class="d-flex gap-2" role="search">
+    <h1 class="recipe-title mb-0">@title</h1>
+    <form asp-action="@action" method="get" class="d-flex gap-2" role="search">
         <input name="q" value="@Model.Query" class="form-control" placeholder="Title or ingredient" aria-label="Search your recipes" />
         <select name="minStars" class="form-select w-auto" aria-label="Filter by rating">
             <option value="">Any rating</option>
@@ -21,7 +23,13 @@
 @if (Model.Recipes.Count == 0)
 {
     <div class="card-plate p-4 text-center">
-        @if (string.IsNullOrEmpty(Model.Query) && Model.MinStars == null)
+        @if (string.IsNullOrEmpty(Model.Query) && Model.MinStars == null && !Model.IsHistory)
+        {
+            <h2 class="h4">No favourites yet</h2>
+            <p class="text-secondary">Save a recipe with ☆ or rate it, and it shows up here. Everything the chef made is in <a asp-action="History">History</a>.</p>
+            <a class="btn btn-primary" asp-action="New">Cook something</a>
+        }
+        else if (string.IsNullOrEmpty(Model.Query) && Model.MinStars == null)
         {
             <h2 class="h4">Your first recipe is waiting</h2>
             <p class="text-secondary">Tell the chef what's in your fridge and get something to cook tonight.</p>
@@ -29,7 +37,7 @@
         }
         else
         {
-            <p class="mb-0">No recipes match@(string.IsNullOrEmpty(Model.Query) ? "" : $" “{Model.Query}”")@(Model.MinStars is int m ? $" with {m}★ or more" : ""). <a asp-action="Index">Show all</a></p>
+            <p class="mb-0">No recipes match@(string.IsNullOrEmpty(Model.Query) ? "" : $" “{Model.Query}”")@(Model.MinStars is int m ? $" with {m}★ or more" : ""). <a asp-action="@action">Show all</a></p>
         }
     </div>
 }
@@ -40,7 +48,7 @@ else
         {
             <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-start gap-3" asp-action="Details" asp-route-id="@r.Id">
                 <div>
-                    <div class="fw-semibold">@r.Title</div>
+                    <div class="fw-semibold">@if (Model.IsHistory && r.IsFavorite) {<span class="text-warning" title="In My recipes">★ </span>}@r.Title</div>
                     <div class="small text-secondary">@string.Join(", ", r.Ingredients.Take(5))@(r.Ingredients.Count > 5 ? "…" : "")</div>
                 </div>
                 <div class="text-nowrap small text-end">

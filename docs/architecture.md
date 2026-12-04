@@ -4,7 +4,7 @@ One ASP.NET Core MVC project (`Fridge Chef`) and one test project (`Fridge Chef.
 
 | Folder | What's in it |
 |---|---|
-| `Controllers` | `HomeController` (landing, privacy, errors) and `RecipesController` (cook, list, search, rate, delete) |
+| `Controllers` | `HomeController` (landing, privacy, errors) and `RecipesController` (cook, My recipes, history, search, rate, save to favourites) |
 | `Models` | `Recipe`, the only table besides Identity's |
 | `DTOs/Recipes` | `GenerateRecipeDto` (the fridge form) and `GeneratedRecipeDto` (the AI's answer) |
 | `ViewModels` | What list and error pages show |
@@ -24,4 +24,4 @@ One ASP.NET Core MVC project (`Fridge Chef`) and one test project (`Fridge Chef.
 
 ## Ownership
 
-Every query in `RecipesController` starts from `MyRecipes`, which filters by the logged-in user's id. Someone else's recipe id returns 404 for viewing, rating and deleting alike.
+Every query in `RecipesController` starts from `MyRecipes`, which filters by the logged-in user's id. Someone else's recipe id returns 404 for viewing, rating and saving alike.

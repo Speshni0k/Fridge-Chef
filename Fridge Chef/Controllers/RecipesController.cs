@@ -10,13 +10,24 @@ namespace Fridge_Chef.Controllers
     // Every query is filtered by the current user, so nobody can open someone else's recipe by changing the id.
     public class RecipesController(ApplicationDbContext db, IRecipeService generator) : Controller
     {
+        // Caps per account, so one user can't fill the database: history drops its oldest unsaved recipes,
+        // and My recipes stops taking more until the user removes some.
+        public const int HistoryLimit = 100;
+        public const int FavoritesLimit = 50;
+
         private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
         private IQueryable<Recipe> MyRecipes => db.Recipes.Where(r => r.OwnerId == UserId);
 
-        public async Task<IActionResult> Index(string? q, int? minStars)
+        // "My recipes": only the ones the user saved or rated.
+        public Task<IActionResult> Index(string? q, int? minStars) => List(q, minStars, favoritesOnly: true);
+
+        // Every recipe the chef ever made for this user.
+        public Task<IActionResult> History(string? q, int? minStars) => List(q, minStars, favoritesOnly: false);
+
+        private async Task<IActionResult> List(string? q, int? minStars, bool favoritesOnly)
         {
-            var query = MyRecipes;
+            var query = favoritesOnly ? MyRecipes.Where(r => r.IsFavorite) : MyRecipes;
             q = q?.Trim();
             if (!string.IsNullOrEmpty(q))
             {
@@ -29,7 +40,7 @@ namespace Fridge_Chef.Controllers
             if (minStars != null) query = query.Where(r => r.Stars >= minStars);
 
             var recipes = await query.OrderByDescending(r => r.CreatedAt).Take(200).ToListAsync();
-            return View(new RecipeListViewModel { Query = q, MinStars = minStars, Recipes = recipes });
+            return View("Index", new RecipeListViewModel { Query = q, MinStars = minStars, IsHistory = !favoritesOnly, Recipes = recipes });
         }
 
         public IActionResult New() => View(new GenerateRecipeDto());
@@ -67,6 +78,8 @@ namespace Fridge_Chef.Controllers
             }).ToList();
             db.Recipes.AddRange(recipes);
             await db.SaveChangesAsync(ct);
+            await MyRecipes.Where(r => !r.IsFavorite).OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
+                .Skip(HistoryLimit).ExecuteDeleteAsync(ct);
 
             if (recipes.Count == 1) return RedirectToAction(nameof(Details), new { id = recipes[0].Id });
             return RedirectToAction(nameof(Made), new { ids = string.Join(",", recipes.Select(r => r.Id)) });
@@ -90,21 +103,34 @@ namespace Fridge_Chef.Controllers
             return recipe == null ? NotFound() : View(recipe);
         }
 
+        // Rating a recipe also keeps it in "My recipes".
         [HttpPost]
         public async Task<IActionResult> Rate(int id, int stars)
         {
             if (stars is < 1 or > 5) return BadRequest();
+            var room = await FavoritesHaveRoomAsync();
             var updated = await MyRecipes.Where(r => r.Id == id)
-                .ExecuteUpdateAsync(s => s.SetProperty(r => r.Stars, stars));
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.Stars, stars).SetProperty(r => r.IsFavorite, r => r.IsFavorite || room));
+            if (!room && !await MyRecipes.AnyAsync(r => r.Id == id && r.IsFavorite)) TempData["Message"] = FullMessage;
             return updated == 0 ? NotFound() : RedirectToAction(nameof(Details), new { id });
         }
 
         [HttpPost]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Favorite(int id, bool on)
         {
-            var deleted = await MyRecipes.Where(r => r.Id == id).ExecuteDeleteAsync();
-            return deleted == 0 ? NotFound() : RedirectToAction(nameof(Index));
+            if (on && !await FavoritesHaveRoomAsync())
+            {
+                TempData["Message"] = FullMessage;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            var updated = await MyRecipes.Where(r => r.Id == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.IsFavorite, on));
+            return updated == 0 ? NotFound() : RedirectToAction(nameof(Details), new { id });
         }
+
+        private static readonly string FullMessage = $"My recipes is full ({FavoritesLimit}). Remove one you don't need, then try again.";
+
+        private async Task<bool> FavoritesHaveRoomAsync() => await MyRecipes.CountAsync(r => r.IsFavorite) < FavoritesLimit;
 
         // A search for "50%" should find "50%", not everything.
         public static string LikeEscape(string text) =>

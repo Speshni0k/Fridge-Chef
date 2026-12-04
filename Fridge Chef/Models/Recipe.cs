@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Fridge_Chef.Models
 {
-    // A recipe the AI made for one user. Only its owner can see, rate or delete it.
+    // A recipe the AI made for one user. Only its owner can see or rate it. Every recipe stays in the history;
+    // the ones the user keeps (saved or rated) are their favourites, shown under "My recipes".
     public class Recipe
     {
         public int Id { get; set; }
@@ -31,6 +32,8 @@ namespace Fridge_Chef.Models
 
         // 1 to 5, or null until the user rates it.
         public int? Stars { get; set; }
+
+        public bool IsFavorite { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }

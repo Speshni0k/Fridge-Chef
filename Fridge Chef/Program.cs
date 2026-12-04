@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Fridge_Chef.Data;
 using Fridge_Chef.Middleware;
@@ -143,6 +143,20 @@ app.UseAuthentication();
 // After authentication, so the AI limit counts per account and not per shared IP address.
 app.UseRateLimiter();
 app.UseAuthorization();
+
+// The layout links CSS as file.css?v=<content hash>, so a changed file gets a new URL and browsers
+// may keep each one for a year instead of asking again on every page.
+app.Use((ctx, next) =>
+{
+    if (ctx.Request.Query.ContainsKey("v") && ctx.Request.Path.Value?.EndsWith(".css", StringComparison.OrdinalIgnoreCase) == true)
+        ctx.Response.OnStarting(() =>
+        {
+            if (ctx.Response.StatusCode == StatusCodes.Status200OK)
+                ctx.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+            return Task.CompletedTask;
+        });
+    return next();
+});
 
 app.MapStaticAssets().AllowAnonymous();
 app.MapHealthChecks("/health").AllowAnonymous();

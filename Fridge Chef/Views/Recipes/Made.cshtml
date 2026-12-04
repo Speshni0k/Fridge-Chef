@@ -4,7 +4,7 @@
 }
 
 <h1 class="recipe-title">@Model.Count recipes from your fridge</h1>
-<p class="text-secondary">All of them are saved in <a asp-action="Index">My recipes</a>. Open one to rate it or delete it.</p>
+<p class="text-secondary">All of them are in your <a asp-action="History">History</a>. Open one to save it to My recipes or rate it.</p>
 
 <div class="row g-4">
     @foreach (var r in Model)
@@ -13,12 +13,12 @@
             <article class="card-plate p-4 h-100">
                 <h2 class="recipe-title h3">@r.Title</h2>
                 <partial name="_RecipeBody" model="r" />
-                <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@r.Id">Open, rate or delete</a>
+                <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@r.Id">Open, save or rate</a>
             </article>
         </div>
     }
 </div>
 
 <p class="text-center mt-4">
-    <a asp-action="New">Cook something else</a> &middot; <a asp-action="Index">All my recipes</a>
+    <a asp-action="New">Cook something else</a> &middot; <a asp-action="Index">My recipes</a> &middot; <a asp-action="History">History</a>
 </p>

@@ -8,7 +8,7 @@
 2. Type your foods, for example "half a cauliflower, a tin of chickpeas, Greek yogurt, a lemon". Salt, pepper, oil, sugar and flour are assumed.
 3. Pick servings and the time you have, then press **Cook something**.
 4. You get a recipe with amounts, short steps and a "You'll also need" list.
-5. **My recipes** keeps them all. Search by title or ingredient, give stars, delete what you didn't like.
+5. **History** keeps your last 100 recipes. Save the ones you like (or just rate them) to **My recipes**, which holds up to 50 and keeps them for good. Search both by title or ingredient and filter by stars.
 
 ## What makes it special
 

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Fridge Chef</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
@@ -17,6 +17,7 @@
                     {
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Recipes" asp-action="New">Cook</a></li>
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Recipes" asp-action="Index">My recipes</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Recipes" asp-action="History">History</a></li>
                     }
                 </ul>
                 <partial name="_LoginPartial" />

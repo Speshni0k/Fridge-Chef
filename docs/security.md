@@ -23,10 +23,11 @@
 
 ## Recipes and the AI
 
-- Every recipe query filters by the current user. Someone else's recipe gives 404 for viewing, rating and deleting.
+- Every recipe query filters by the current user. Someone else's recipe gives 404 for viewing, rating and saving.
 - Search escapes `%` and `_`, so a search can't match everything.
 - The fridge list goes to the AI inside `<fridge>` tags, and the system prompt tells the model to ignore instructions inside it. The AI's answer must match a JSON schema; broken recipes are dropped and fields are cut to the database limits (`RecipeResponseParser`).
 - AI keys stay on the server and are never sent to the browser.
+- Storage caps per account: History keeps the newest 100 unsaved recipes (older ones are deleted when new ones arrive), and My recipes holds up to 50.
 
 ## Data
 

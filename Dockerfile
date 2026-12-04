@@ -3,9 +3,10 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["Fridge Chef/Fridge Chef.csproj", "Fridge Chef/"]
-RUN dotnet restore "Fridge Chef/Fridge Chef.csproj"
+RUN dotnet restore "Fridge Chef/Fridge Chef.csproj" -r linux-x64 -p:PublishReadyToRun=true
 COPY ["Fridge Chef/", "Fridge Chef/"]
-RUN dotnet publish "Fridge Chef/Fridge Chef.csproj" -c Release -o /app --no-restore
+# ReadyToRun: compiled ahead of time, so a cold start on a sleeping free instance is quicker.
+RUN dotnet publish "Fridge Chef/Fridge Chef.csproj" -c Release -r linux-x64 --self-contained false -p:PublishReadyToRun=true -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
