@@ -43,18 +43,30 @@ namespace Fridge_Chef.Controllers
             return View("Index", new RecipeListViewModel { Query = q, MinStars = minStars, IsHistory = !favoritesOnly, Recipes = recipes });
         }
 
-        public IActionResult New() => View(new GenerateRecipeDto());
+        // How many recent titles the chef is told not to repeat.
+        private const int AvoidCount = 15;
+
+        // "Try this" examples on the Cook page fill the form through the query string, since there is no JavaScript.
+        public async Task<IActionResult> New(string? ingredients)
+        {
+            ViewData["Recent"] = await RecentAsync(default);
+            return View(new GenerateRecipeDto { Ingredients = ingredients?.Trim() is { Length: <= 1000 } i ? i : "" });
+        }
 
         [HttpPost]
         [EnableRateLimiting(RateLimits.Ai)]
         public async Task<IActionResult> New(GenerateRecipeDto form, CancellationToken ct)
         {
+            ViewData["Recent"] = await RecentAsync(ct);
             if (!ModelState.IsValid) return View(form);
+
+            var avoid = await MyRecipes.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
+                .Select(r => r.Title).Take(AvoidCount).ToListAsync(ct);
 
             List<GeneratedRecipeDto> made;
             try
             {
-                made = await generator.GenerateAsync(form, ct);
+                made = await generator.GenerateAsync(form, avoid.Distinct().ToList(), ct);
             }
             catch (RecipeGenerationException ex)
             {
@@ -70,6 +82,7 @@ namespace Fridge_Chef.Controllers
                 Summary = m.Summary,
                 FridgeInput = form.Ingredients.Trim(),
                 Servings = form.Servings,
+                MaxMinutes = form.MaxMinutes,
                 Minutes = m.Minutes,
                 Ingredients = m.Ingredients,
                 MissingIngredients = m.MissingIngredients,
@@ -129,6 +142,10 @@ namespace Fridge_Chef.Controllers
         }
 
         private static readonly string FullMessage = $"My recipes is full ({FavoritesLimit}). Remove one you don't need, then try again.";
+
+        // The last few recipes, shown beside the Cook form.
+        private Task<List<Recipe>> RecentAsync(CancellationToken ct) =>
+            MyRecipes.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Take(5).ToListAsync(ct);
 
         private async Task<bool> FavoritesHaveRoomAsync() => await MyRecipes.CountAsync(r => r.IsFavorite) < FavoritesLimit;
 

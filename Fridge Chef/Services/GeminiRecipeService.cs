@@ -25,7 +25,7 @@ namespace Fridge_Chef.Services
             ThinkingConfig = new ThinkingConfig { ThinkingLevel = ThinkingLevel.Low },
         };
 
-        public async Task<List<GeneratedRecipeDto>> GenerateAsync(GenerateRecipeDto request, CancellationToken ct)
+        public async Task<List<GeneratedRecipeDto>> GenerateAsync(GenerateRecipeDto request, IReadOnlyList<string> avoid, CancellationToken ct)
         {
             var apiKey = config["Gemini:ApiKey"];
             if (string.IsNullOrWhiteSpace(apiKey))
@@ -43,7 +43,7 @@ namespace Fridge_Chef.Services
                 try
                 {
                     response = await client.Models.GenerateContentAsync(
-                        model: Models[i], contents: RecipePrompt.UserMessage(request), config: Config, cancellationToken: turn.Token);
+                        model: Models[i], contents: RecipePrompt.UserMessage(request, avoid), config: Config, cancellationToken: turn.Token);
                 }
                 catch (Exception ex) when (IsBusy(ex) || ex is OperationCanceledException && turn.IsCancellationRequested && !ct.IsCancellationRequested)
                 {

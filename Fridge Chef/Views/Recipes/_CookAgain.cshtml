@@ -1,0 +1,9 @@
+@model (Recipe Recipe, int Count)
+@* Asks the chef again with the same fridge and settings; recent titles are passed on, so the dishes differ. *@
+<form asp-action="New" method="post" class="d-inline">
+    <input type="hidden" name="Ingredients" value="@Model.Recipe.FridgeInput" />
+    <input type="hidden" name="Servings" value="@Model.Recipe.Servings" />
+    <input type="hidden" name="MaxMinutes" value="@Model.Recipe.MaxMinutes" />
+    <input type="hidden" name="Count" value="@Model.Count" />
+    <button type="submit" class="btn btn-outline-primary">↻ Other @(Model.Count == 1 ? "recipe" : "recipes") from this fridge</button>
+</form>

@@ -24,6 +24,9 @@ namespace Fridge_Chef.Models
         public string FridgeInput { get; set; } = "";
 
         public int Servings { get; set; }
+
+        // The time limit the user asked for; Minutes is what the recipe actually takes.
+        public int MaxMinutes { get; set; } = 30;
         public int Minutes { get; set; }
 
         public List<string> Ingredients { get; set; } = [];
