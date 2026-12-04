@@ -7,6 +7,13 @@
     <h1 class="recipe-title mb-0">My recipes</h1>
     <form asp-action="Index" method="get" class="d-flex gap-2" role="search">
         <input name="q" value="@Model.Query" class="form-control" placeholder="Title or ingredient" aria-label="Search your recipes" />
+        <select name="minStars" class="form-select w-auto" aria-label="Filter by rating">
+            <option value="">Any rating</option>
+            @for (var n = 5; n >= 1; n--)
+            {
+                <option value="@n" selected="@(Model.MinStars == n)">@(n == 5 ? "★★★★★ only" : new string('★', n) + " and up")</option>
+            }
+        </select>
         <button type="submit" class="btn btn-outline-primary">Search</button>
     </form>
 </div>
@@ -14,7 +21,7 @@
 @if (Model.Recipes.Count == 0)
 {
     <div class="card-plate p-4 text-center">
-        @if (string.IsNullOrEmpty(Model.Query))
+        @if (string.IsNullOrEmpty(Model.Query) && Model.MinStars == null)
         {
             <h2 class="h4">Your first recipe is waiting</h2>
             <p class="text-secondary">Tell the chef what's in your fridge and get something to cook tonight.</p>
@@ -22,7 +29,7 @@
         }
         else
         {
-            <p class="mb-0">No recipes match &ldquo;@Model.Query&rdquo;. <a asp-action="Index">Show all</a></p>
+            <p class="mb-0">No recipes match@(string.IsNullOrEmpty(Model.Query) ? "" : $" “{Model.Query}”")@(Model.MinStars is int m ? $" with {m}★ or more" : ""). <a asp-action="Index">Show all</a></p>
         }
     </div>
 }

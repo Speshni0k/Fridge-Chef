@@ -14,7 +14,7 @@ namespace Fridge_Chef.Controllers
 
         private IQueryable<Recipe> MyRecipes => db.Recipes.Where(r => r.OwnerId == UserId);
 
-        public async Task<IActionResult> Index(string? q)
+        public async Task<IActionResult> Index(string? q, int? minStars)
         {
             var query = MyRecipes;
             q = q?.Trim();
@@ -25,8 +25,11 @@ namespace Fridge_Chef.Controllers
                                          || r.Ingredients.Any(i => EF.Functions.ILike(i, pattern, "\\")));
             }
 
+            if (minStars is < 1 or > 5) minStars = null;
+            if (minStars != null) query = query.Where(r => r.Stars >= minStars);
+
             var recipes = await query.OrderByDescending(r => r.CreatedAt).Take(200).ToListAsync();
-            return View(new RecipeListViewModel { Query = q, Recipes = recipes });
+            return View(new RecipeListViewModel { Query = q, MinStars = minStars, Recipes = recipes });
         }
 
         public IActionResult New() => View(new GenerateRecipeDto());
