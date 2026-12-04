@@ -14,6 +14,8 @@ namespace Fridge_Chef.Middleware
             h["Referrer-Policy"] = "no-referrer";
             h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
             h["Cross-Origin-Opener-Policy"] = "same-origin";
+            // Other sites can't embed our pages or files.
+            h["Cross-Origin-Resource-Policy"] = "same-origin";
             await next(context);
         }
     }

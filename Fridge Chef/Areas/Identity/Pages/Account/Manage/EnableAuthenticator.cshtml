@@ -1,0 +1,29 @@
+@page
+@model Fridge_Chef.Areas.Identity.Pages.Account.Manage.EnableAuthenticatorModel
+@{
+    ViewData["Title"] = "Set up an authenticator app";
+    ViewData["ActivePage"] = "TwoFactorAuthentication";
+    Layout = "/Areas/Identity/Pages/Account/Manage/_Layout.cshtml";
+}
+
+<h3>@ViewData["Title"]</h3>
+<ol class="list">
+    <li>
+        <p>Install an authenticator app on your phone, for example Microsoft Authenticator or Google Authenticator.</p>
+    </li>
+    <li>
+        <p>Scan this QR code with the app, or type the key <kbd>@Model.SharedKey</kbd> into it by hand (spaces don't matter).</p>
+        <img src="@Model.QrCodeDataUri" alt="QR code for your authenticator app" width="210" height="210" class="qr-code" />
+    </li>
+    <li>
+        <p>The app now shows a 6-digit code. Type it below to finish.</p>
+        <form method="post" class="col-md-6">
+            <div class="mb-3">
+                <label asp-for="Input.Code" class="form-label"></label>
+                <input asp-for="Input.Code" class="form-control" autocomplete="one-time-code" inputmode="numeric" placeholder="123456" />
+                <span asp-validation-for="Input.Code" class="text-danger"></span>
+            </div>
+            <button type="submit" class="w-100 btn btn-primary">Verify</button>
+        </form>
+    </li>
+</ol>

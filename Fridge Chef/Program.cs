@@ -50,7 +50,7 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.Cookie.HttpOnly = true;
     o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     o.Cookie.SameSite = SameSiteMode.Lax;
-    o.ExpireTimeSpan = TimeSpan.FromDays(14);
+    o.ExpireTimeSpan = TimeSpan.FromHours(8);
     o.SlidingExpiration = true;
 });
 
@@ -71,12 +71,20 @@ builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAnti
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-        HttpMethods.IsGet(ctx.Request.Method)
-            ? RateLimitPartition.GetNoLimiter("get")
-            : RateLimitPartition.GetFixedWindowLimiter(
-                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
+    o.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+        PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+            HttpMethods.IsGet(ctx.Request.Method)
+                ? RateLimitPartition.GetNoLimiter("get")
+                : RateLimitPartition.GetFixedWindowLimiter(
+                    ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) })),
+        // Forms that send an email get a much tighter limit, so the site can't be used to flood someone's inbox.
+        PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+            RateLimits.SendsEmail(ctx.Request)
+                ? RateLimitPartition.GetFixedWindowLimiter(
+                    "mail:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(15) })
+                : RateLimitPartition.GetNoLimiter("other")));
 
     // Every recipe is a paid AI call, so each account gets a few per 10 minutes.
     o.AddPolicy(RateLimits.Ai, ctx => RateLimitPartition.GetFixedWindowLimiter(
@@ -90,6 +98,13 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration["Gemini:ApiKey"]))
 else
     builder.Services.AddScoped<IRecipeService, ClaudeRecipeService>();
 builder.Services.AddHealthChecks();
+
+// Browsers remember for a year to open the site over HTTPS only.
+builder.Services.AddHsts(o =>
+{
+    o.MaxAge = TimeSpan.FromDays(365);
+    o.IncludeSubDomains = true;
+});
 
 // Cookie encryption keys live in the database, so restarts and redeploys don't log people out.
 builder.Services.AddDataProtection().PersistKeysToDbContext<ApplicationDbContext>().SetApplicationName("FridgeChef");
