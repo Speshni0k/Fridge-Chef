@@ -255,6 +255,18 @@ kbd { background: var(--fc-text); color: var(--fc-cream); border-radius: 6px; }
   .site-nav .nav-link, .site-nav .btn-link { padding: .45rem .6rem !important; }
 }
 
+/* ---------- Cooking (waiting for the AI) ---------- */
+.cooking { max-width: 40rem; }
+.cooking-pot { position: relative; font-size: 4rem; line-height: 1; margin: .5rem auto 1rem; width: 5rem; animation: sizzle 1.2s ease-in-out infinite; }
+.cooking-pot .steam { position: absolute; top: -.6rem; width: .4rem; height: 1.2rem; border-radius: 1rem; background: var(--fc-border); opacity: 0; animation: steam 1.8s ease-out infinite; }
+.cooking-pot .steam:nth-child(1) { left: 1.3rem; }
+.cooking-pot .steam:nth-child(2) { left: 2.3rem; animation-delay: .6s; }
+.cooking-pot .steam:nth-child(3) { left: 3.3rem; animation-delay: 1.2s; }
+@keyframes sizzle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(-2px); } }
+@keyframes steam { 0% { transform: translateY(0) scaleY(.6); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-1.6rem) scaleY(1); opacity: 0; } }
+.cooking-progress { width: 100%; max-width: 24rem; height: .6rem; accent-color: var(--fc-tomato); }
+.cooking-fridge { background: var(--fc-cream); border: 1px dashed var(--fc-border); border-radius: .75rem; padding: .75rem 1rem; margin: 1.5rem 0; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

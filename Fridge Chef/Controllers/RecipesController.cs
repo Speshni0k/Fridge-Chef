@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Fridge_Chef.Controllers
 {
     // Every query is filtered by the current user, so nobody can open someone else's recipe by changing the id.
-    public class RecipesController(ApplicationDbContext db, IRecipeService generator) : Controller
+    public class RecipesController(ApplicationDbContext db, ICookingService cooking) : Controller
     {
         // Caps per account, so one user can't fill the database: history drops its oldest unsaved recipes,
         // and My recipes stops taking more until the user removes some.
@@ -43,9 +43,6 @@ namespace Fridge_Chef.Controllers
             return View("Index", new RecipeListViewModel { Query = q, MinStars = minStars, IsHistory = !favoritesOnly, Recipes = recipes });
         }
 
-        // How many recent titles the chef is told not to repeat.
-        private const int AvoidCount = 15;
-
         // "Try this" examples on the Cook page fill the form through the query string, since there is no JavaScript.
         public async Task<IActionResult> New(string? ingredients)
         {
@@ -55,47 +52,33 @@ namespace Fridge_Chef.Controllers
 
         [HttpPost]
         [EnableRateLimiting(RateLimits.Ai)]
-        public async Task<IActionResult> New(GenerateRecipeDto form, CancellationToken ct)
+        public async Task<IActionResult> New(GenerateRecipeDto form)
         {
-            ViewData["Recent"] = await RecentAsync(ct);
-            if (!ModelState.IsValid) return View(form);
-
-            var avoid = await MyRecipes.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
-                .Select(r => r.Title).Take(AvoidCount).ToListAsync(ct);
-
-            List<GeneratedRecipeDto> made;
-            try
+            if (!ModelState.IsValid)
             {
-                made = await generator.GenerateAsync(form, avoid.Distinct().ToList(), ct);
-            }
-            catch (RecipeGenerationException ex)
-            {
-                ModelState.AddModelError("", ex.Message);
+                ViewData["Recent"] = await RecentAsync(default);
                 return View(form);
             }
+            return RedirectToAction(nameof(Cooking), new { id = cooking.Start(UserId, form) });
+        }
 
-            var now = DateTime.UtcNow;
-            var recipes = made.Select(m => new Recipe
+        // The "Cooking…" page reloads itself every few seconds until the chef is done, then goes to the recipes.
+        public async Task<IActionResult> Cooking(Guid id)
+        {
+            var job = cooking.Find(id, UserId);
+            if (job == null) return RedirectToAction(nameof(New));
+
+            if (job.Error != null)
             {
-                OwnerId = UserId,
-                Title = m.Title,
-                Summary = m.Summary,
-                FridgeInput = form.Ingredients.Trim(),
-                Servings = form.Servings,
-                MaxMinutes = form.MaxMinutes,
-                Minutes = m.Minutes,
-                Ingredients = m.Ingredients,
-                MissingIngredients = m.MissingIngredients,
-                Steps = m.Steps,
-                CreatedAt = now,
-            }).ToList();
-            db.Recipes.AddRange(recipes);
-            await db.SaveChangesAsync(ct);
-            await MyRecipes.Where(r => !r.IsFavorite).OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
-                .Skip(HistoryLimit).ExecuteDeleteAsync(ct);
+                ViewData["Recent"] = await RecentAsync(default);
+                ModelState.AddModelError("", job.Error);
+                return View(nameof(New), job.Form);
+            }
+            if (job.RecipeIds is [var one]) return RedirectToAction(nameof(Details), new { id = one });
+            if (job.RecipeIds != null) return RedirectToAction(nameof(Made), new { ids = string.Join(",", job.RecipeIds) });
 
-            if (recipes.Count == 1) return RedirectToAction(nameof(Details), new { id = recipes[0].Id });
-            return RedirectToAction(nameof(Made), new { ids = string.Join(",", recipes.Select(r => r.Id)) });
+            Response.Headers["Refresh"] = "3";
+            return View(job);
         }
 
         // The recipes from one "Cook something" press, side by side. Ids come from the URL, so only the user's own are shown.

@@ -1,0 +1,22 @@
+@model Fridge_Chef.Services.CookingJob
+@{
+    ViewData["Title"] = "Cooking…";
+    var seconds = (int)(DateTime.UtcNow - Model.StartedAt).TotalSeconds;
+    var wanted = Model.Form.Count == 1 ? "a recipe" : $"{Model.Form.Count} recipes";
+}
+
+<div class="card-plate cooking p-4 p-md-5 text-center mx-auto">
+    <div class="cooking-pot" aria-hidden="true"><span class="steam"></span><span class="steam"></span><span class="steam"></span>&#127859;</div>
+    <h1 class="recipe-title" role="status">The chef is cooking @wanted…</h1>
+    <p class="text-secondary">Usually 10–60 seconds. This page checks by itself and opens your recipes when they're ready.</p>
+
+    <progress class="cooking-progress" max="60" value="@Math.Min(seconds, 58)" aria-label="Time cooking">@seconds s</progress>
+    <p class="small text-secondary mt-2">@seconds s so far</p>
+
+    <p class="cooking-fridge small"><span class="section-label d-block mb-1">From your fridge</span>@Model.Form.Ingredients</p>
+
+    <p class="small mb-0">
+        <a asp-action="Cooking" asp-route-id="@Context.Request.RouteValues["id"]">Check now</a>
+        &middot; You can leave: the recipes will be in <a asp-action="History">History</a>.
+    </p>
+</div>

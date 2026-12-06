@@ -93,6 +93,7 @@ builder.Services.AddRateLimiter(o =>
 });
 
 builder.Services.AddScoped<IRecipeService, GeminiRecipeService>();
+builder.Services.AddSingleton<ICookingService, CookingService>();
 builder.Services.AddHealthChecks();
 
 // Browsers remember for a year to open the site over HTTPS only.
