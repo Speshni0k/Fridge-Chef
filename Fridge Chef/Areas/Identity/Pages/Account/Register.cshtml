@@ -1,6 +1,8 @@
-@page
+﻿@page
 @model Fridge_Chef.Areas.Identity.Pages.Account.RegisterModel
+@inject Microsoft.Extensions.Options.IOptions<IdentityOptions> Identity
 @{
+    var passwordPattern = Fridge_Chef.Security.PasswordRules.Pattern(Identity.Value.Password);
     ViewData["Title"] = "Register";
 }
 
@@ -13,11 +15,12 @@
             <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
             <span asp-validation-for="Input.Email" class="text-danger"></span>
         </div>
-        <div class="mb-3">
+        <div class="mb-3 pw-field">
             <label asp-for="Input.Password" class="form-label">Password</label>
-            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" aria-describedby="password-hint" />
-            <div id="password-hint" class="form-text">At least 8 characters.</div>
+            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" aria-describedby="password-rules"
+                   required pattern="@passwordPattern" title="Follow the password rules under this field." />
             <span asp-validation-for="Input.Password" class="text-danger"></span>
+            <partial name="_PasswordRules" />
         </div>
         <div class="mb-3">
             <label asp-for="Input.ConfirmPassword" class="form-label"></label>

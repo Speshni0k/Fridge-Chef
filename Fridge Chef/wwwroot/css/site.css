@@ -238,6 +238,14 @@ textarea.form-control { line-height: 1.55; resize: vertical; }
 .nav-pills { --bs-nav-pills-link-active-bg: var(--fc-tomato-soft); --bs-nav-pills-link-active-color: var(--fc-tomato-dark); --bs-nav-link-color: var(--fc-muted); --bs-nav-link-hover-color: var(--fc-text); }
 .nav-pills .nav-link { border-radius: 999px; }
 kbd { background: var(--fc-text); color: var(--fc-cream); border-radius: 6px; }
+/* Password rules under a new-password field: grey dots, all green ticks once the browser says the field matches. */
+.pw-rules { list-style: none; padding: .75rem .9rem; margin: .5rem 0 0; border-radius: 12px; background: var(--fc-cream); font-size: .875rem; color: var(--fc-muted); display: grid; gap: .2rem; }
+.pw-rules li { display: flex; gap: .5rem; align-items: baseline; transition: color .2s; }
+.pw-rules li::before { content: "•"; width: 1em; text-align: center; color: #C9B49A; font-weight: 700; }
+.pw-field:has(input:valid) .pw-rules li { color: var(--fc-basil); }
+.pw-field:has(input:valid) .pw-rules li::before { content: "✓"; color: var(--fc-basil); }
+.pw-field input:valid { border-color: var(--fc-basil); }
+.pw-field input:user-invalid { border-color: #B3261E; }
 /* QR on a white tile: scanners need dark modules on a light background. */
 .qr-code { display: block; margin: 0 0 1rem; padding: 10px; background: #fff; border: 1px solid var(--fc-border); border-radius: 8px; width: 210px; height: 210px; image-rendering: pixelated; }
 
