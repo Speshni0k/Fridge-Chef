@@ -16,7 +16,7 @@ namespace Fridge_Chef.DTOs.Recipes
         public int Servings { get; set; } = 2;
 
         [Range(10, 240)]
-        [Display(Name = "Time you have (minutes)")]
+        [Display(Name = "Minutes you have")]
         public int MaxMinutes { get; set; } = 30;
 
         // How many different dishes to suggest in one go.

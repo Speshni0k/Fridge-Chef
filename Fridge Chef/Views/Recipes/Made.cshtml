@@ -3,25 +3,32 @@
     ViewData["Title"] = $"{Model.Count} recipes from your fridge";
 }
 
-<h1 class="recipe-title">@Model.Count recipes from your fridge</h1>
-<p class="text-secondary">All of them are in your <a asp-action="History">History</a>. Open one to save it to My recipes or rate it.</p>
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Fresh from the chef</p>
+        <h1 class="recipe-title">@Model.Count recipes from your fridge</h1>
+        <p>All of them are in your <a asp-action="History">History</a>. Open one to save it to My recipes or rate it.</p>
+    </div>
+</div>
 
-<div class="row g-4">
+<div class="row g-4 made">
     @foreach (var r in Model)
     {
         <div class="col-lg-@(12 / Model.Count)">
-            <article class="card-plate p-4 h-100">
+            <article class="card-plate recipe h-100 d-flex flex-column">
                 <h2 class="recipe-title h3">@r.Title</h2>
                 <partial name="_RecipeBody" model="r" />
-                <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@r.Id">Open, save or rate</a>
+                <div class="mt-auto pt-3">
+                    <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@r.Id">Open, save or rate</a>
+                </div>
             </article>
         </div>
     }
 </div>
 
-<div class="text-center mt-4 mb-3">
+<div class="after-links">
     <partial name="_CookAgain" model="(Model[0], Model.Count)" />
+    <a asp-action="New">Cook something else</a>
+    <a asp-action="Index">My recipes</a>
+    <a asp-action="History">History</a>
 </div>
-<p class="text-center">
-    <a asp-action="New">Cook something else</a> &middot; <a asp-action="Index">My recipes</a> &middot; <a asp-action="History">History</a>
-</p>

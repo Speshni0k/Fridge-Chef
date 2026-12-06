@@ -4,20 +4,29 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Fridge Chef</title>
+    <meta name="description" content="Fridge Chef turns what's left in your fridge into recipes that fit your time and your table." />
+    <meta name="theme-color" content="#FFF8EE" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        // Highlights the current section in the nav.
+        var controller = ViewContext.RouteData.Values["controller"] as string;
+        var action = ViewContext.RouteData.Values["action"] as string;
+        string Active(string c, string a) => controller == c && action == a ? "nav-link active" : "nav-link";
+    }
+    <a class="skip-link" href="#main">Skip to content</a>
     <header>
-        <nav class="navbar navbar-expand site-nav mb-4">
-            <div class="container-fluid flex-wrap">
-                <a class="navbar-brand brand" asp-area="" asp-controller="Home" asp-action="Index">Fridge Chef</a>
+        <nav class="navbar navbar-expand site-nav mb-4" aria-label="Main">
+            <div class="container flex-wrap">
+                <a class="navbar-brand brand" asp-area="" asp-controller="Home" asp-action="Index"><span class="brand-mark" aria-hidden="true">&#127859;</span>Fridge Chef</a>
                 <ul class="navbar-nav flex-grow-1">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Recipes" asp-action="New">Cook</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Recipes" asp-action="Index">My recipes</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Recipes" asp-action="History">History</a></li>
+                        <li class="nav-item"><a class="@Active("Recipes", "New")" asp-area="" asp-controller="Recipes" asp-action="New">Cook</a></li>
+                        <li class="nav-item"><a class="@Active("Recipes", "Index")" asp-area="" asp-controller="Recipes" asp-action="Index">My recipes</a></li>
+                        <li class="nav-item"><a class="@Active("Recipes", "History")" asp-area="" asp-controller="Recipes" asp-action="History">History</a></li>
                     }
                 </ul>
                 <partial name="_LoginPartial" />
@@ -25,14 +34,15 @@
         </nav>
     </header>
     <div class="container">
-        <main role="main" class="pb-3">
+        <main role="main" id="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-secondary">
+    <footer class="footer">
         <div class="container">
-            &copy; 2026 Fridge Chef - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <span>&copy; 2026 Fridge Chef. Recipes by Google Gemini, cooking by you.</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
     @* The site runs without JavaScript; CSP blocks scripts and _ValidationScriptsPartial is empty. *@

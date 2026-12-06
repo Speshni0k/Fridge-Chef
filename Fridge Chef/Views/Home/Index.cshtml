@@ -1,17 +1,74 @@
 ﻿@{
-    ViewData["Title"] = "Cook with what you have";
+    ViewData["Title"] = "Recipes from what's in your fridge";
 }
 
-<div class="card-plate p-4 p-md-5 form-narrow mx-auto text-center">
-    <h1 class="recipe-title">Cook with what you have</h1>
-    <p class="lead text-secondary">List what's left in your fridge. The chef turns it into a recipe that fits your time and the number of people at the table.</p>
-    <ul class="list-unstyled text-start d-inline-block mb-4">
-        <li><span class="text-basil">&#10003;</span> Uses up leftovers before they go off</li>
-        <li><span class="text-basil">&#10003;</span> Tells you what's missing, if anything</li>
-        <li><span class="text-basil">&#10003;</span> Keeps your recipes so you can find and rate them later</li>
-    </ul>
-    <div>
-        <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Start cooking</a>
-        <a class="btn btn-outline-primary btn-lg ms-2" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+<section class="hero row g-5 align-items-center">
+    <div class="col-lg-6">
+        <p class="eyebrow enter">Leftovers in, dinner out</p>
+        <h1 class="enter enter-2">Cook tonight with <em>what's already</em> in your fridge</h1>
+        <p class="lead enter enter-2">Type the foods you have. Fridge Chef writes up to three recipes that fit your time and the number of people at the table, with amounts and short steps.</p>
+        <div class="hero-actions enter enter-3">
+            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Start cooking free</a>
+            <a class="btn btn-outline-primary btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+        </div>
+        <p class="hero-fact enter enter-3">Free. No ads, no trackers. Salt, pepper, oil, sugar and flour are assumed.</p>
     </div>
-</div>
+    <div class="col-lg-6">
+        @* The real recipe layout, filled with an example, so visitors see what they get. *@
+        <article class="card-plate preview enter" aria-label="Example recipe">
+            <p class="fridge-line"><strong>In the fridge:</strong> 2 eggs, leftover rice, spring onions, soy sauce</p>
+            <h2 class="recipe-title">Spring onion egg fried rice</h2>
+            <div class="recipe-meta">
+                <span class="tag">15 min</span>
+                <span class="tag">Serves 2</span>
+                <span class="tag tag-basil">You have everything</span>
+            </div>
+            <div class="recipe-cols">
+                <div>
+                    <p class="section-label">Ingredients</p>
+                    <ul class="ingredients">
+                        <li>300 g cooked rice</li>
+                        <li>2 eggs, beaten</li>
+                        <li>3 spring onions, sliced</li>
+                        <li>2 tbsp soy sauce</li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="section-label">Steps</p>
+                    <ol class="method">
+                        <li>Fry the white of the onions in hot oil for 1 minute.</li>
+                        <li>Add the rice and fry until it crackles.</li>
+                        <li>Push it aside, scramble the eggs, then toss with soy sauce and the green onion.</li>
+                    </ol>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="steps-band" aria-labelledby="how">
+    <h2 id="how" class="visually-hidden">How Fridge Chef works</h2>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card-plate step-card">
+                <span class="step-num">1</span>
+                <h3>List your food</h3>
+                <p class="text-secondary mb-0">Half a cauliflower, a tin of chickpeas, the end of a lemon. Amounts help, spices too.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-plate step-card">
+                <span class="step-num">2</span>
+                <h3>Set time and servings</h3>
+                <p class="text-secondary mb-0">From a 10-minute lunch for one to a slow dinner for twelve. Ask for up to three different dishes.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-plate step-card">
+                <span class="step-num">3</span>
+                <h3>Cook, rate, keep</h3>
+                <p class="text-secondary mb-0">Each recipe says what's missing. Rate the good ones and find them later in My recipes.</p>
+            </div>
+        </div>
+    </div>
+</section>

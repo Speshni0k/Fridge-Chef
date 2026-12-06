@@ -1,4 +1,4 @@
-@model GenerateRecipeDto
+﻿@model GenerateRecipeDto
 @{
     ViewData["Title"] = "What's in your fridge?";
     var recent = ViewData["Recent"] as List<Recipe> ?? [];
@@ -13,15 +13,16 @@
 
 <div class="row g-4">
     <div class="col-lg-7">
-        <div class="card-plate p-4 h-100">
-            <h1 class="recipe-title h2">What's in your fridge?</h1>
-            <p class="text-secondary">List the foods you have, separated by commas or one per line. Salt, pepper, oil, sugar and flour are assumed.</p>
+        <div class="card-plate p-4 p-md-5 h-100">
+            <p class="eyebrow">Cook</p>
+            <h1 class="recipe-title">What's in your fridge?</h1>
+            <p class="text-secondary mb-4">List the foods you have, separated by commas or one per line. Salt, pepper, oil, sugar and flour are assumed.</p>
 
-            <form asp-action="New" method="post">
+            <form asp-action="New" method="post" class="cook-form">
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
                 <div class="mb-3">
-                    <label asp-for="Ingredients" class="form-label"></label>
+                    <label asp-for="Ingredients" class="form-label visually-hidden"></label>
                     <textarea asp-for="Ingredients" class="form-control" rows="6" placeholder="2 eggs, half a courgette, feta, leftover rice, spring onions"></textarea>
                     <span asp-validation-for="Ingredients" class="text-danger"></span>
                 </div>
@@ -49,14 +50,14 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-lg">Cook something</button>
-                <p class="text-secondary small mt-2 mb-0">The chef takes up to a minute. Your list is sent to Google's Gemini AI, so keep it to food.</p>
+                <p class="wait-note"><span aria-hidden="true">&#9203;</span><span>The chef takes up to a minute, so press once and wait. Your list is sent to Google's Gemini AI: keep it to food.</span></p>
             </form>
         </div>
     </div>
 
     <aside class="col-lg-5 d-flex flex-column gap-4">
         <section class="card-plate p-4">
-            <h2 class="h5 recipe-title">Not sure what to type?</h2>
+            <h2 class="h4 recipe-title">Not sure what to type?</h2>
             <p class="small text-secondary mb-2">Pick one to fill in the list, then change it to what you really have.</p>
             <div class="d-flex flex-wrap gap-2">
                 @foreach (var e in examples)
@@ -64,7 +65,7 @@
                     <a class="example-chip" asp-action="New" asp-route-ingredients="@e">@e</a>
                 }
             </div>
-            <ul class="small mt-3 mb-0 ps-3">
+            <ul class="tips small mt-3 mb-0">
                 <li>Amounts help: "300 g minced beef" beats "beef".</li>
                 <li>Add the sauces, spices and herbs you have: they change the dish most.</li>
                 <li>Ask for 2 or 3 recipes to compare ideas side by side.</li>
@@ -75,17 +76,16 @@
         @if (recent.Count > 0)
         {
             <section class="card-plate p-4">
-                <h2 class="h5 recipe-title">Recently cooked</h2>
-                <ul class="list-unstyled mb-2">
+                <h2 class="h4 recipe-title">Recently cooked</h2>
+                <ul class="recent-list">
                     @foreach (var r in recent)
                     {
-                        <li class="d-flex justify-content-between gap-2 py-1 border-bottom">
-                            <a asp-action="Details" asp-route-id="@r.Id">@r.Title</a>
-                            <span class="small text-secondary text-nowrap">@(r.IsFavorite ? "★ " : "")@r.Minutes min</span>
+                        <li>
+                            <a asp-action="Details" asp-route-id="@r.Id"><span>@r.Title</span><span class="meta">@(r.IsFavorite ? "★ " : "")@r.Minutes min</span></a>
                         </li>
                     }
                 </ul>
-                <a class="small" asp-action="History">All history</a>
+                <a class="small" asp-action="History">All history &rarr;</a>
             </section>
         }
     </aside>

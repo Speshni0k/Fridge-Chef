@@ -1,13 +1,16 @@
-@model RecipeListViewModel
+﻿@model RecipeListViewModel
 @{
     var title = Model.IsHistory ? "History" : "My recipes";
     var action = Model.IsHistory ? "History" : "Index";
     ViewData["Title"] = title;
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-    <h1 class="recipe-title mb-0">@title</h1>
-    <form asp-action="@action" method="get" class="d-flex gap-2" role="search">
+<div class="page-head">
+    <div>
+        <h1 class="recipe-title">@title</h1>
+        <p>@(Model.IsHistory ? "Everything the chef made for you, newest first." : "The recipes you saved or rated.")</p>
+    </div>
+    <form asp-action="@action" method="get" class="search-bar" role="search">
         <input name="q" value="@Model.Query" class="form-control" placeholder="Title or ingredient" aria-label="Search your recipes" />
         <select name="minStars" class="form-select w-auto" aria-label="Filter by rating">
             <option value="">Any rating</option>
@@ -22,16 +25,18 @@
 
 @if (Model.Recipes.Count == 0)
 {
-    <div class="card-plate p-4 text-center">
+    <div class="card-plate empty-state">
         @if (string.IsNullOrEmpty(Model.Query) && Model.MinStars == null && !Model.IsHistory)
         {
-            <h2 class="h4">No favourites yet</h2>
+            <div class="big" aria-hidden="true">☆</div>
+            <h2 class="h3">No favourites yet</h2>
             <p class="text-secondary">Save a recipe with ☆ or rate it, and it shows up here. Everything the chef made is in <a asp-action="History">History</a>.</p>
             <a class="btn btn-primary" asp-action="New">Cook something</a>
         }
         else if (string.IsNullOrEmpty(Model.Query) && Model.MinStars == null)
         {
-            <h2 class="h4">Your first recipe is waiting</h2>
+            <div class="big" aria-hidden="true">&#127859;</div>
+            <h2 class="h3">Your first recipe is waiting</h2>
             <p class="text-secondary">Tell the chef what's in your fridge and get something to cook tonight.</p>
             <a class="btn btn-primary" asp-action="New">Cook something</a>
         }
@@ -43,17 +48,22 @@
 }
 else
 {
-    <div class="list-group">
+    <div class="recipe-grid">
         @foreach (var r in Model.Recipes)
         {
-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-start gap-3" asp-action="Details" asp-route-id="@r.Id">
-                <div>
-                    <div class="fw-semibold">@if (Model.IsHistory && r.IsFavorite) {<span class="text-warning" title="In My recipes">★ </span>}@r.Title</div>
-                    <div class="small text-secondary">@string.Join(", ", r.Ingredients.Take(5))@(r.Ingredients.Count > 5 ? "…" : "")</div>
-                </div>
-                <div class="text-nowrap small text-end">
-                    <div>@r.Minutes min</div>
-                    <div>@(r.Stars is int s ? new string('★', s) : "not rated")</div>
+            <a class="card-plate recipe-card" asp-action="Details" asp-route-id="@r.Id">
+                <h2 class="recipe-title">@if (Model.IsHistory && r.IsFavorite) {<span class="fav-star" title="In My recipes">★ </span>}@r.Title</h2>
+                <div class="ings">@string.Join(", ", r.Ingredients.Take(5))@(r.Ingredients.Count > 5 ? "…" : "")</div>
+                <div class="foot">
+                    <span class="tag">@r.Minutes min</span>
+                    @if (r.Stars is int s)
+                    {
+                        <span class="rating" aria-label="@s out of 5">@(new string('★', s))</span>
+                    }
+                    else
+                    {
+                        <span>not rated</span>
+                    }
                 </div>
             </a>
         }

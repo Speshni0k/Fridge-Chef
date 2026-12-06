@@ -3,10 +3,13 @@
     ViewData["Title"] = "Error";
 }
 
-<h1 class="text-danger">Something burned</h1>
-<p>That didn't work. Go back and try again.</p>
+<div class="card-plate empty-state page-narrow mx-auto">
+<div class="big" aria-hidden="true">&#128293;</div>
+<h1 class="recipe-title">Something burned</h1>
+<p class="text-secondary">That didn't work. Go back and try again.</p>
 
 @if (Model.ShowRequestId)
 {
     <p class="text-secondary">Request ID: <code>@Model.RequestId</code></p>
 }
+</div>

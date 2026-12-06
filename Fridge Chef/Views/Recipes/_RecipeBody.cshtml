@@ -1,38 +1,44 @@
 @model Recipe
 @* The recipe itself, shared by the single recipe page and the page with several new recipes. *@
 <p class="lead">@Model.Summary</p>
-<p>
+<div class="recipe-meta">
     <span class="tag">@Model.Minutes min</span>
     <span class="tag">Serves @Model.Servings</span>
-</p>
-
-<h3 class="h5 mt-4">Ingredients</h3>
-<ul>
-    @foreach (var i in Model.Ingredients)
+    @if (Model.MissingIngredients.Count == 0)
     {
-        <li>@i</li>
+        <span class="tag tag-basil">You have everything</span>
     }
-</ul>
+</div>
 
-@if (Model.MissingIngredients.Count > 0)
-{
-    <h3 class="h6">You'll also need</h3>
-    <ul class="text-danger">
-        @foreach (var i in Model.MissingIngredients)
+<div class="recipe-cols">
+    <section>
+        <h2 class="section-label">Ingredients</h2>
+        <ul class="ingredients">
+            @foreach (var i in Model.Ingredients)
+            {
+                <li>@i</li>
+            }
+        </ul>
+        @if (Model.MissingIngredients.Count > 0)
         {
-            <li>@i</li>
+            <div class="missing">
+                <h3 class="section-label mb-2">You'll also need</h3>
+                <ul>
+                    @foreach (var i in Model.MissingIngredients)
+                    {
+                        <li>@i</li>
+                    }
+                </ul>
+            </div>
         }
-    </ul>
-}
-else
-{
-    <p class="text-basil">You have everything for this one.</p>
-}
-
-<h3 class="h5 mt-4">Steps</h3>
-<ol>
-    @foreach (var s in Model.Steps)
-    {
-        <li class="mb-2">@s</li>
-    }
-</ol>
+    </section>
+    <section>
+        <h2 class="section-label">Steps</h2>
+        <ol class="method">
+            @foreach (var s in Model.Steps)
+            {
+                <li>@s</li>
+            }
+        </ol>
+    </section>
+</div>
